@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset=utf-8 />
+    <title>BinweiClock</title>
+    <meta content="width=device-width, initial-scale=1" name=viewport />
+    <style>
+        .inputfile {
+            height: 10px;
+            opacity: 0;
+            overflow: hidden;
+            position: absolute;
+            width: 10px;
+            z-index: -1
+        }
+
+        .loader,
+        .loader:after,
+        .loader:before {
+            -webkit-animation-fill-mode: both;
+            animation-fill-mode: both;
+            -webkit-animation: load7 1.8s ease-in-out infinite;
+            animation: load7 1.8s ease-in-out infinite;
+            border-radius: 50%;
+            height: 2em;
+            width: 2em
+        }
+
+        .loader {
+            -webkit-animation-delay: -.16s;
+            animation-delay: -.16s;
+            color: #333;
+            font-size: 10px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            text-indent: -9999em;
+            -webkit-transform: translateZ(0);
+            -ms-transform: translateZ(0);
+            transform: translateZ(0);
+            z-index: 999
+        }
+
+        .loader:after,
+        .loader:before {
+            content: "";
+            position: absolute;
+            top: 0
+        }
+
+        .loader:before {
+            -webkit-animation-delay: -.32s;
+            animation-delay: -.32s;
+            left: -4.5em
+        }
+
+        .loader:after {
+            left: 4.5em
+        }
+
+        @-webkit-keyframes load7 {
+
+            0%,
+            80%,
+            to {
+                box-shadow: 0 2.5em 0 -1.3em
+            }
+
+            40% {
+                box-shadow: 0 2.5em 0 0
+            }
+        }
+
+        @keyframes load7 {
+
+            0%,
+            80%,
+            to {
+                box-shadow: 0 2.5em 0 -1.3em
+            }
+
+            40% {
+                box-shadow: 0 2.5em 0 0
+            }
+        }
+
+        tr:hover {
+            filter: brightness(85%)
+        }
+
+        .d-modal {
+            background-color: hsla(0, 0%, 100%, .95);
+            border: 1px solid #3333336e;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, .24);
+            flex-direction: column;
+            left: 50%;
+            max-height: 40vh;
+            max-width: 90%;
+            text-align: left;
+            top: 40%;
+            transform: translate(-50%, -50%);
+            width: 25em;
+            z-index: 999
+        }
+
+        .d-modal,
+        .d-modal-close {
+            display: flex;
+            position: absolute
+        }
+
+        .d-modal-close {
+            align-items: center;
+            color: #111827;
+            cursor: pointer;
+            height: 4.5em;
+            justify-content: center;
+            right: 0;
+            top: 0;
+            width: 4.5em
+        }
+
+        .d-modal-title {
+            color: #111827;
+            padding: 1.5em 2em;
+            position: relative;
+            width: calc(100% - 4.5em)
+        }
+
+        .d-modal-content {
+            border-top: 1px solid #e0e0e0;
+            overflow: auto;
+            padding: 2em
+        }
+
+        .topnav {
+            background-color: #333;
+            border-radius: 5px;
+            float: right;
+            height: 28px, ;
+            overflow: hidden;
+            width: fit-content
+        }
+
+        .topnav a {
+            color: #f2f2f2;
+            display: block;
+            float: left;
+            font-size: 16px;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none
+        }
+
+        .topnav a:hover {
+            background-color: #ddd;
+            color: #000
+        }
+
+        .topnav a.active {
+            background-color: #40c900;
+            color: #fff
+        }
+
+        .topnav .icon {
+            display: none
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        .logo {
+            width: 100%
+        }
+
+        .lbl-wifi {
+            padding: 0;
+            text-align: right
+        }
+
+        html {
+            font-family: sans-serif
+        }
+
+        details,
+        header,
+        main,
+        summary {
+            display: block
+        }
+
+        .table {
+            border-collapse: collapse;
+            border-spacing: 0;
+            margin: auto;
+            width: 90%
+        }
+
+        a {
+            background-color: transparent
+        }
+
+        a:active,
+        a:hover {
+            outline: 0
+        }
+
+        b {
+            font-weight: 700
+        }
+
+        h1 {
+            font-size: 38px
+        }
+
+        h2 {
+            font-size: 24px
+        }
+
+        hr {
+            padding: 0
+        }
+
+        .input-label {
+            background-color: #fff;
+            border: 1px solid #dcdce5;
+            border-radius: 6px;
+            bottom: -7px;
+            color: #40c900;
+            display: inline-block;
+            font-size: 13.5px;
+            font-weight: 500;
+            left: 8px;
+            line-height: 17px;
+            margin-bottom: 0;
+            padding-left: 6px;
+            padding-right: 7px;
+            position: relative;
+            z-index: 2
+        }
+
+        input:-webkit-autofill,
+        input:-webkit-autofill:active,
+        input:-webkit-autofill:focus,
+        input:-webkit-autofill:hover {
+            -webkit-box-shadow: inset 0 0 0 30px #fff !important
+        }
+
+        input[type=checkbox] {
+            box-sizing: border-box;
+            padding: 0
+        }
+
+        input[type=number],
+        input[type=password],
+        input[type=text],
+        select {
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-shadow: 0 1px 2px 0 rgba(220, 220, 230, .5);
+            font-size: 16px;
+            height: 40px;
+            padding-left: 20px;
+            padding-top: 10px;
+            transition: border-color .2s ease, box-shadow .2s ease;
+            width: 100%
+        }
+
+        input::placeholder {
+            color: #5e5e5e
+        }
+
+        input:hover {
+            border-color: rgba(0, 0, 0, .8);
+            box-shadow: 0 1px 4px 0 rgba(220, 220, 229, .9)
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #40c900;
+            outline: 0
+        }
+
+        .ctn:after,
+        .ctn:before {
+            content: " ";
+            display: table;
+            grid-column-end: 2;
+            grid-column-start: 1;
+            grid-row-end: 2;
+            grid-row-start: 1
+        }
+
+        .ctn,
+        .ctn:after {
+            clear: both
+        }
+
+        .ctn {
+            align-content: space-around;
+            align-items: center;
+            background-color: hsla(0, 0%, 100%, .8);
+            border: 1px solid #3333336e;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, .24);
+            display: block;
+            flex-direction: row;
+            flex-wrap: wrap;
+            margin: 10px auto;
+            max-width: 940px;
+            padding: 10px 40px
+        }
+
+        .ctn,
+        .image-container {
+            justify-content: center
+        }
+
+        .image-container {
+            display: flex;
+            gap: 20px
+        }
+
+        .image-container a {
+            display: inline-block;
+            margin: 0;
+            padding: 0;
+            text-align: center
+        }
+
+        .image-container a img {
+            flex-shrink: 1;
+            height: auto;
+            max-width: 100%;
+            width: 80%
+        }
+
+        footer {
+            font-size: 12px;
+            margin: 40px;
+            text-align: center
+        }
+
+        #about {
+            color: #d3d3d3
+        }
+
+        .body {
+            background-clip: border-box;
+            background-color: #edf0f3;
+            border-radius: 10px;
+            padding-left: 20px;
+            padding-right: 20px
+        }
+
+        .title {
+            align-items: center;
+            display: flex;
+            flex: 1;
+            justify-content: center
+        }
+
+        .heading-2 {
+            font-weight: 400;
+            text-align: center
+        }
+
+        .form,
+        .heading-2 {
+            padding-left: 20px;
+            padding-right: 20px
+        }
+
+        .form {
+            position: static
+        }
+
+        .btn,
+        button {
+            background-color: #40c900;
+            border: 0;
+            border-radius: 5px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            min-width: 40%;
+            padding: 10px 15px
+        }
+
+        .btn:hover,
+        button:hover {
+            filter: brightness(85%)
+        }
+
+        .btn-bar {
+            grid-column-gap: 30px;
+            grid-row-gap: 20px;
+            align-content: space-around;
+            align-items: stretch;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+            padding: 20px
+        }
+
+        .tf-wrapper {
+            align-items: flex-start;
+            display: -webkit-box;
+            display: -webkit-flex;
+            display: -ms-flexbox;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 12px;
+            position: relative;
+            width: 100%
+        }
+
+        .show-hide {
+            background-color: #fff;
+            display: flex;
+            font-size: 13.5px;
+            max-width: 100%
+        }
+
+        .show-hide-wrap {
+            bottom: auto;
+            cursor: pointer;
+            left: auto;
+            position: absolute;
+            right: 2%;
+            top: 40%;
+            z-index: 4
+        }
+
+        .svg {
+            display: flex;
+            margin-right: 10px;
+            width: 20px
+        }
+
+        .svg-e {
+            margin-top: 5px
+        }
+
+        .heading {
+            margin-left: 10px;
+            margin-right: 10px
+        }
+
+        .hide,
+        .show-hide.w--current {
+            display: none
+        }
+
+        .toggle {
+            cursor: pointer;
+            display: inline-block;
+            left: 0;
+            margin: 0 0 12px;
+            padding: 5px;
+            width: 100%
+        }
+
+        .toggle-switch {
+            background: #ccc;
+            border-radius: 16px;
+            display: inline-block;
+            height: 32px;
+            position: relative;
+            transition: background .25s;
+            vertical-align: middle;
+            width: 58px
+        }
+
+        .toggle-switch:after,
+        .toggle-switch:before {
+            content: ""
+        }
+
+        .toggle-switch:before {
+            background: linear-gradient(180deg, #fff 0, #eee);
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, .25);
+            display: block;
+            height: 24px;
+            left: 4px;
+            position: absolute;
+            top: 4px;
+            transition: left .25s;
+            width: 24px
+        }
+
+        .toggle:hover .toggle-switch:before {
+            background: linear-gradient(180deg, #fff 0, #fff);
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, .5)
+        }
+
+        .t-check:checked+.toggle-switch {
+            background: #40c900
+        }
+
+        .t-check:checked+.toggle-switch:before {
+            left: 30px
+        }
+
+        .t-check {
+            position: absolute;
+            visibility: hidden
+        }
+
+        .toggle-label {
+            margin-left: 5px;
+            position: relative;
+            top: 2px
+        }
+
+        @media screen and (max-width:991px) {
+            .ctn {
+                grid-column-gap: 10px;
+                grid-row-gap: 10px;
+                max-width: 728px;
+                max-width: 95%;
+                object-fit: contain;
+                overflow: visible;
+                position: relative
+            }
+
+            .ctn,
+            .wifi-connect {
+                padding-left: 20px;
+                padding-right: 20px
+            }
+        }
+
+        @media screen and (max-width:767px) {
+            .wifi-connect {
+                padding-left: 10px;
+                padding-right: 10px
+            }
+        }
+
+        @media screen and (max-width:608px) {
+            .btn-bar {
+                flex-direction: column;
+                margin-top: 20px
+            }
+
+            .topnav {
+                margin-bottom: 5px;
+                width: -webkit-fill-available
+            }
+
+            .topnav a {
+                padding: 5px 20px
+            }
+
+            .topnav a:not(.active) {
+                display: none
+            }
+
+            .topnav a.icon {
+                display: block;
+                float: right
+            }
+
+            .topnav a:hover {
+                background-color: hsla(0, 0%, 87%, 0);
+                color: #5a5a5a
+            }
+
+            .topnav.responsive {
+                position: relative
+            }
+
+            .topnav.responsive .icon {
+                position: absolute;
+                right: 0;
+                top: 0
+            }
+
+            .topnav.responsive a {
+                display: block;
+                float: none;
+                text-align: left
+            }
+
+            .hide-tiny {
+                display: none
+            }
+        }
+
+        @media screen and (max-width:479px) {
+            h1 {
+                font-size: 30px
+            }
+
+            .body {
+                padding-left: 2px;
+                padding-right: 2px
+            }
+
+            .heading-2 {
+                margin-top: 10px
+            }
+
+            .form,
+            .heading-2 {
+                padding-left: 0;
+                padding-right: 0
+            }
+
+            .ctn {
+                max-width: 100%;
+                padding: 0 10px
+            }
+        }
+    </style>
+
+    <link id="favicon" rel="icon" type="image/x-icon">
+</head>
+
+<body class=body>
+    <main id=main-box>
+        <header class="ctn header">
+            <div class=title>
+                <label for="logo-file">
+                    <img id="logo" alt="" src="" />
+                </label>
+                <h1 id=name-logo class=heading>BINWEICLOCK</h1>
+                <h3 id=version class=heading></h3>
+            </div>
+            <div class=topnav id=top-nav>
+                <span id="nav-link"><a id=set-wifi class="a-link active" data-box="wifi-box">无线</a></span>
+                <a id=about target=_blank rel=noopener href=./edit>文件</a>
+                <a id=about target=_blank rel=noopener href=./update>升级</a>
+                <a id=about target=_blank rel=noopener href=./screen>时实</a>
+                <a id=about target=_blank rel=noopener href=./backup>备份</a>
+                <a id=about target=_blank rel=noopener href=https://blueforcer.github.io/awtrix3>说明</a>
+                <a id=about target=_blank rel=noopener href=https://flows.blueforcer.de>官网</a>
+                <a class="a-link icon" id=hum-btn>
+                    <div class=svg style=margin:-2px>
+                        <svg id=svg-menu fill=currentColor viewBox="0 0 20 18"></svg>
+                    </div>
+                </a>
+            </div>
+        </header>
+        <div id=wifi-box class="ctn opt-box">
+            <h2 class=heading-2>连接到WiFi</h2>
+            <div style='text-align: center'>SSID: <b><span id=esp-ssid></span></b>, IP地址: <b><span id=esp-ip></span></b>
+            </div>
+            <div id=wifi-table class=hide>
+                <table class=table>
+                    <tbody id=wifi-list></tbody>
+                </table>
+                <br>
+            </div>
+            <div class=wifi-connect>
+                <form class=form>
+                    <div class=tf-wrapper>
+                        <label for=ssid class=input-label>SSID</label>
+                        <input type=text placeholder="输入您的 WiFi SSID 名称" id="ssid" />
+                    </div>
+                    <div class=tf-wrapper>
+                        <label for=password class=input-label>Password</label>
+                        <div class=show-hide-wrap id=show-hide-password>
+                            <a class="show-hide w--current" id=show-pass>
+                                <div class=svg><svg class=svg-e id=svg-eye viewBox="0 0 24 24"></svg></div>
+                            </a>
+                            <a class="show-hide" id=hide-pass>
+                                <div class=svg><svg class=svg-e id=svg-no-eye viewBox="0 0 24 24"></svg></div>
+                            </a>
+                        </div>
+                        <input type=password placeholder="输入您的 WiFi 密码" id=password autocomplete=current-password
+                            data-ms-member="password" />
+                    </div>
+                </form>
+            </div>
+            <div class="btn-bar ">
+                <label class="toggle lbl-wifi">
+                    <hr>
+                    <span class=toggle-label>保存</span>
+                    <input id=persistent type=checkbox class="t-check" checked>
+                    <div class=toggle-switch></div>
+                </label>
+                <a id=scan-wifi class="btn">
+                    <div class=svg><svg id=svg-scan fill=currentColor viewBox="0 0 24 24"></svg></div>
+                    <span>扫描WiFi网络</span>
+                </a>
+                <a id=connect-wifi class="btn">
+                    <div class=svg><svg id=svg-connect fill=currentColor viewBox="0 0 24 24"></svg></div>
+                    <span>连接到<span id=ssid-name>SSID</span>
+                </a>
+            </div>
+            <br>
+        </div>
+        <div id=btn-box class="btn-bar hide">
+            <label class="toggle">
+                <hr>
+            </label>
+            <a id=restart class="btn">
+                <div class=svg><svg id=svg-restart fill=currentColor viewBox="0 0 24 24"></svg></div>
+                <span>重启ESP</span>
+            </a>
+            <a id=save-params class="btn">
+                <div class=svg><svg id=svg-save fill=currentColor viewBox="0 0 24 24"></svg></div>
+                <span>保存配置</span>
+            </a>
+        </div>
+    </main>
+    <div class="loader hide" id=loader>加载中...</div>
+    <details id=modal-message>
+        <summary></summary>
+        <div class=d-modal>
+            <a onclick=closeModalMessage()>
+                <div class=d-modal-close>
+                    <svg id=close-modal width=14 height=16 viewBox="0 0 14 16" fill=none></svg>
+                </div>
+            </a>
+            <div class=d-modal-title>
+                <h2 id=message-title></h2>
+            </div>
+            <div class=d-modal-content>
+                <p id=message-body></p>
+            </div>
+            <div class=btn-bar>
+                <a id=ok-modal class="btn hide" onclick=closeModalMessage(true)><span>OK</span></a>
+                <a id=close-modal class="btn" onclick=closeModalMessage(false)><span>Close</span></a>
+            </div>
+        </div>
+    </details>
+
+    <script>
+        const svgMenu = '<path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"/>',
+            svgLock = '<svg height="16pt" viewBox="0 0 512 512"><path d="m336 512h-288c-26.453125 0-48-21.523438-48-48v-224c0-26.476562 21.546875-48 48-48h288c26.453125 0 48 21.523438 48 48v224c0 26.476562-21.546875 48-48 48zm-288-288c-8.8125 0-16 7.167969-16 16v224c0 8.832031 7.1875 16 16 16h288c8.8125 0 16-7.167969 16-16v-224c0-8.832031-7.1875-16-16-16zm0 0"/><path d="m304 224c-8.832031 0-16-7.167969-16-16v-80c0-52.929688-43.070312-96-96-96s-96 43.070312-96 96v80c0 8.832031-7.167969 16-16 16s-16-7.167969-16-16v-80c0-70.59375 57.40625-128 128-128s128 57.40625 128 128v80c0 8.832031-7.167969 16-16 16zm0 0"/></svg>',
+            svgUnlock = '<svg height="16pt" viewBox="0 0 512 512"><path d="m336 512h-288c-26.453125 0-48-21.523438-48-48v-224c0-26.476562 21.546875-48 48-48h288c26.453125 0 48 21.523438 48 48v224c0 26.476562-21.546875 48-48 48zm-288-288c-8.8125 0-16 7.167969-16 16v224c0 8.832031 7.1875 16 16 16h288c8.8125 0 16-7.167969 16-16v-224c0-8.832031-7.1875-16-16-16zm0 0"/><path d="m80 224c-8.832031 0-16-7.167969-16-16v-80c0-70.59375 57.40625-128 128-128s128 57.40625 128 128c0 8.832031-7.167969 16-16 16s-16-7.167969-16-16c0-52.929688-43.070312-96-96-96s-96 43.070312-96 96v80c0 8.832031-7.167969 16-16 16zm0 0"/></svg>',
+            svgScan = '<path d="M12 12C9.97 12 8.1 12.67 6.6 13.8L4.8 11.4C6.81 9.89 9.3 9 12 9S17.19 9.89 19.2 11.4L18.74 12C18.66 12 18.58 12 18.5 12C17.43 12 16.42 12.26 15.53 12.72C14.45 12.26 13.26 12 12 12M21 9L22.8 6.6C19.79 4.34 16.05 3 12 3S4.21 4.34 1.2 6.6L3 9C5.5 7.12 8.62 6 12 6S18.5 7.12 21 9M12 15C10.65 15 9.4 15.45 8.4 16.2L12 21L12.34 20.54C12.13 19.9 12 19.22 12 18.5C12 17.24 12.36 16.08 13 15.08C12.66 15.03 12.33 15 12 15M18 14.5C15.79 14.5 14 16.29 14 18.5S15.79 22.5 18 22.5C19.68 22.5 21.12 21.47 21.71 20H20C19.54 20.61 18.82 21 18 21C16.62 21 15.5 19.88 15.5 18.5S16.62 16 18 16C18.69 16 19.32 16.28 19.77 16.73L18 18.5H22V14.5L20.83 15.67C20.11 14.95 19.11 14.5 18 14.5Z" />',
+            svgConnect = '<path d="M12 6C8.62 6 5.5 7.12 3 9L1.2 6.6C4.21 4.34 7.95 3 12 3S19.79 4.34 22.8 6.6L21 9C18.5 7.12 15.38 6 12 6M16.84 13.41C17.18 13.27 17.55 13.17 17.92 13.1L19.2 11.4C17.19 9.89 14.7 9 12 9S6.81 9.89 4.8 11.4L6.6 13.8C8.1 12.67 9.97 12 12 12C13.78 12 15.44 12.5 16.84 13.41M12 15C10.65 15 9.4 15.45 8.4 16.2L12 21L13.04 19.61C13 19.41 13 19.21 13 19C13 17.66 13.44 16.43 14.19 15.43C13.5 15.16 12.77 15 12 15M23 19L20 16V18H16V20H20V22L23 19Z" />',
+            svgSave = '<path d="M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z" />',
+            svgRestart = '<path d="M12,4C14.1,4 16.1,4.8 17.6,6.3C20.7,9.4 20.7,14.5 17.6,17.6C15.8,19.5 13.3,20.2 10.9,19.9L11.4,17.9C13.1,18.1 14.9,17.5 16.2,16.2C18.5,13.9 18.5,10.1 16.2,7.7C15.1,6.6 13.5,6 12,6V10.6L7,5.6L12,0.6V4M6.3,17.6C3.7,15 3.3,11 5.1,7.9L6.6,9.4C5.5,11.6 5.9,14.4 7.8,16.2C8.3,16.7 8.9,17.1 9.6,17.4L9,19.4C8,19 7.1,18.4 6.3,17.6Z" />',
+            svgEye = '<path d="M12 6.5c2.76 0 5 2.24 5 5 0 .51-.1 1-.24 1.46l3.06 3.06c1.39-1.23 2.49-2.77 3.18-4.53C21.27 7.11 17 4 12 4c-1.27 0-2.49.2-3.64.57l2.17 2.17c.47-.14.96-.24 1.47-.24zM2.71 3.16c-.39.39-.39 1.02 0 1.41l1.97 1.97C3.06 7.83 1.77 9.53 1 11.5 2.73 15.89 7 19 12 19c1.52 0 2.97-.3 4.31-.82l2.72 2.72c.39.39 1.02.39 1.41 0 .39-.39.39-1.02 0-1.41L4.13 3.16c-.39-.39-1.03-.39-1.42 0zM12 16.5c-2.76 0-5-2.24-5-5 0-.77.18-1.5.49-2.14l1.57 1.57c-.03.18-.06.37-.06.57 0 1.66 1.34 3 3 3 .2 0 .38-.03.57-.07L14.14 16c-.65.32-1.37.5-2.14.5zm2.97-5.33c-.15-1.4-1.25-2.49-2.64-2.64l2.64 2.64z" />',
+            svgNoEye = '<path d="M0 0h24v24H0V0z" fill="none"/><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>',
+            svgCloseModal = '<path fill-rule="evenodd" clip-rule="evenodd" d="M13.7071 1.70711C14.0976 1.31658 14.0976 0.683417 13.7071 0.292893C13.3166 -0.0976311 12.6834 -0.0976311 12.2929 0.292893L7 5.58579L1.70711 0.292893C1.31658 -0.0976311 0.683417 -0.0976311 0.292893 0.292893C-0.0976311 0.683417 -0.0976311 1.31658 0.292893 1.70711L5.58579 7L0.292893 12.2929C-0.0976311 12.6834 -0.0976311 13.3166 0.292893 13.7071C0.683417 14.0976 1.31658 14.0976 1.70711 13.7071L7 8.41421L12.2929 13.7071C12.6834 14.0976 13.3166 14.0976 13.7071 13.7071C14.0976 13.3166 14.0976 12.6834 13.7071 12.2929L8.41421 7L13.7071 1.70711Z" fill="black" />';
+        var options = {},
+            $ = function (e) { return document.getElementById(e) };
+        // 显示/隐藏密码输入框
+        function showHidePassword() {
+            var e = $("password");
+            openModalMessage("重启!", "<br>ESP 已重启。请稍等片刻，然后重新加载此页面。<br>");
+            "password" === e.type ? (e.type = "text", $("show-pass").classList.remove("w--current"), $("hide-pass").classList.add("w--current")) : (e.type = "password", $("show-pass").classList.add("w--current"), $("hide-pass").classList.remove("w--current"))
+        }
+
+        // 获取 WiFi 网络列表
+        function getWiFiList() {
+            $("loader").classList.remove("hide");
+            var e = new URL(`${window.location.origin}/scan`);
+            fetch(e).then((e => e.json())).then((e => { listWifiNetworks(e), $("loader").classList.add("hide") }))
+        }
+
+        // 选择 WiFi 网络
+        function selectWifi(e) {
+            try { $("select-" + e.target.parentNode.id).checked = !0 } catch (t) { $(e.target.id).checked = !0 }
+            $("ssid").value = this.cells[1].innerHTML,
+                $("ssid-name").innerHTML = this.cells[1].innerHTML,
+                $("password").focus()
+        }
+
+        // 列出 WiFi 网络
+        function listWifiNetworks(e) {
+            const t = document.querySelector("#wifi-list");
+            t.innerHTML = "",
+                e.forEach(((e, n) => {
+                    var s = document.createElement("tr"),
+                        a = "wifi-" + n;
+                    s.id = a,
+                        s.addEventListener("click", selectWifi),
+                        s.innerHTML = `<td><input type="radio" name="select" id="select-${a}"></td>`,
+                        s.innerHTML += `<td id="ssid-${a}">${e.ssid}</td>`,
+                        s.innerHTML += '<td class="hide-tiny">' + e.strength + " dBm</td>",
+                        e.security ? s.innerHTML += "<td>" + svgLock + "</td>" : s.innerHTML += "<td>" + svgUnlock + "</td>",
+                        t.appendChild(s)
+                })),
+                $("wifi-table").classList.remove("hide")
+        }
+
+        // 获取 ESP 状态
+        function getEspStatus() {
+            var e = new URL(`${window.location.origin}/status`);
+            fetch(e).then((e => e.json())).then((e => {
+                $("esp-ssid").innerHTML = e.ssid,
+                    $("esp-ip").innerHTML = (255 & e.ip) + "." + (e.ip >> 8 & 255) + "." + (e.ip >> 16 & 255) + "." + (e.ip >>> 24)
+            }))
+        }
+
+        // 获取参数
+        function getParameters() {
+            $("loader").classList.remove("hide");
+            var e = new URL(`${window.location.origin}/DoNotTouch.json`);
+            fetch(e).then((e => e.json())).then((e => {
+                Object.keys(e).forEach((function (t) {
+                    t.startsWith("logo-name") && ($("name-logo").innerHTML = e[t], delete e[t]),
+                        t.startsWith("logo-svg") && ($("svg-logo").innerHTML = e[t], delete e[t]),
+                        $("loader").classList.add("hide")
+                })),
+                    listParameters(options = e)
+            })).then((() => { getEspStatus() }))
+        }
+
+        // 创建新的选项框
+        function createNewBox(e, t) {
+            var n = document.createElement("div");
+            n.setAttribute("id", "option-box" + e),
+                n.classList.add("ctn", "opt-box", "hide");
+            var s = document.createElement("h2");
+            s.classList.add("heading-2"),
+                s.innerHTML = t,
+                n.appendChild(s);
+            var a = document.createElement("form");
+            a.classList.add("form"),
+                n.appendChild(a),
+                $("main-box").appendChild(n);
+            var i = document.createElement("a");
+            return i.setAttribute("id", "set-opt" + e),
+                i.setAttribute("data-box", "option-box" + e),
+                i.classList.add("a-link"),
+                i.innerHTML = t,
+                i.addEventListener("click", switchPage),
+                $("nav-link").appendChild(i),
+                a
+        }
+
+        // 列出参数
+        function listParameters(e) {
+            var t, n;
+            Object.keys(e)[0].startsWith("param-box") || (e = { "param-box1": "选项", ...e }, options = e),
+                Object.entries(e).forEach((([e, s], a) => {
+                    if (e.startsWith("name-logo")) $("name-logo").innerHTML = s;
+                    else if (!e.startsWith("logo-file"))
+                        if (e.startsWith("param-box")) n = createNewBox(a, s);
+                        else {
+                            if (e.startsWith("raw-css")) {
+                                var i = document.createElement("style");
+                                return i.innerHTML = s.trim(), void document.body.appendChild(i)
+                            }
+                            if (e.startsWith("raw-javascript")) {
+                                var d = document.createElement("script");
+                                return d.innerHTML = s.trim(), void document.body.appendChild(d)
+                            }
+                            if (e.startsWith("raw-html"))
+                                html = s.trim(),
+                                    (t = document.createElement("div")).setAttribute("id", "row" + a),
+                                    t.style.width = "100%",
+                                    t.innerHTML = html,
+                                    n.appendChild(t);
+                            else {
+                                let a = s,
+                                    i = document.createElement("label");
+                                if ((t = document.createElement("input")).setAttribute("id", e),
+                                    t.setAttribute("type", "text"),
+                                    "boolean" == typeof a) {
+                                    t.setAttribute("type", "checkbox"),
+                                        t.classList.add("t-check", "opt-input"),
+                                        t.checked = a,
+                                        i.classList.add("input-label", "toggle");
+                                    let s = document.createElement("div");
+                                    s.classList.add("toggle-switch");
+                                    let d = document.createElement("span");
+                                    d.classList.add("toggle-label"),
+                                        d.textContent = e,
+                                        i.appendChild(t),
+                                        i.appendChild(s),
+                                        i.appendChild(d),
+                                        n.appendChild(i),
+                                        addInputListener(t)
+                                } else {
+                                    if (t.value = a,
+                                        t.classList.add("opt-input"),
+                                        i.setAttribute("label-for", e),
+                                        i.classList.add("input-label"),
+                                        i.textContent = e,
+                                        "number" == typeof a && t.setAttribute("type", "number"),
+                                        "object" == typeof a)
+                                        if (a.values)
+                                            (t = document.createElement("select")).setAttribute("id", e),
+                                                a.values.forEach((e => {
+                                                    var n = document.createElement("option");
+                                                    n.textContent = e,
+                                                        n.value = e,
+                                                        t.appendChild(n)
+                                                })),
+                                                t.value = a.selected,
+                                                n.appendChild(t);
+                                        else {
+                                            var o = Math.round(a.value * (1 / a.step)) / (1 / a.step);
+                                            t.setAttribute("type", "number"),
+                                                t.setAttribute("step", a.step),
+                                                t.setAttribute("min", a.min),
+                                                t.setAttribute("max", a.max),
+                                                t.value = Number(o).toFixed(3)
+                                        }
+                                    addInputListener(t);
+                                    var r = document.createElement("div");
+                                    r.classList.add("tf-wrapper"),
+                                        r.appendChild(i),
+                                        r.appendChild(t),
+                                        n.appendChild(r)
+                                }
+                            }
+                            e.endsWith("-hidden") && t.classList.add("hide")
+                        }
+                }))
+        }
+
+        // 添加输入监听器
+        function addInputListener(e) {
+            "number" !== e.type ?
+                "text" !== e.type ?
+                    "checkbox" !== e.type ?
+                        "select-one" !== e.type || e.addEventListener("change", (e => { options[e.target.id].selected = e.target.value }))
+                        : e.addEventListener("change", (() => { options[e.id] = e.checked }))
+                    : e.addEventListener("change", (() => { options[e.id] = e.value }))
+                : e.addEventListener("change", (() => {
+                    if (e.getAttribute("step")) {
+                        var t = {};
+                        t.value = Math.round(e.value * (1 / e.step)) / (1 / e.step),
+                            t.step = e.getAttribute("step"),
+                            t.min = e.getAttribute("min"),
+                            t.max = e.getAttribute("max"),
+                            options[e.id] = t
+                    } else
+                        options[e.id] = parseInt(e.value)
+                }))
+        }
+
+        // 保存参数
+        function saveParameters() {
+            var e = new Blob([JSON.stringify(options, null, 2)], { type: "application/json" }),
+                t = new FormData;
+            t.append("data", e, "/DoNotTouch.json"),
+                fetch("/edit", { method: "POST", body: t }).then((e => e.text())).then((e => {
+                    openModalMessage("保存选项", "设置已成功保存到闪存中！<br><br>")
+                })),
+                fetch("/save").then((e => e.text())).then((e => { })).catch((e => { }))
+        }
+
+        // 执行 WiFi 连接
+        function doConnection() {
+            var e = new FormData;
+            e.append("ssid", $("ssid").value),
+                e.append("password", $("password").value),
+                e.append("persistent", $("persistent").checked);
+            var t = { method: "POST", body: e, redirect: "follow" };
+            $("loader").classList.remove("hide"),
+                fetch("/connect", t).then((function (e) { return httpCode = e.status, e.text() })).then((function (e) {
+                    200 === httpCode ?
+                        openModalMessage("已连接", "AWTRTIX 将立即重启 <br> 您的新 IP 是 " + e)
+                        : openModalMessage("错误!", "<br>连接错误: <b>" + e + "</b><br><br>"),
+                        $("loader").classList.add("hide")
+                }))
+        }
+
+        // 切换页面
+        function switchPage(e) {
+            if ($("top-nav").classList.remove("responsive"),
+                document.querySelectorAll("a").forEach((e => { e.classList.remove("active") })),
+                e.target.classList.add("active"),
+                document.querySelectorAll(".opt-box").forEach((e => { e.classList.add("hide") })),
+                $(e.target.getAttribute("data-box")).classList.remove("hide"),
+                "set-wifi" != e.target.id) {
+                var t = document.createDocumentFragment();
+                t.appendChild($("btn-box")),
+                    $(e.target.getAttribute("data-box")).appendChild(t),
+                    $("btn-box").classList.remove("hide")
+            } else
+                $("btn-box").classList.add("hide")
+        }
+
+        // 显示菜单
+        function showMenu() {
+            $("top-nav").classList.add("responsive")
+        }
+
+        // 关闭回调函数
+        var closeCallback = function () { };
+
+        // 打开模态消息框
+        function openModalMessage(e, t, n) {
+            $("message-title").innerHTML = e,
+                $("message-body").innerHTML = t,
+                $("modal-message").open = !0,
+                $("main-box").style.filter = "blur(3px)",
+                void 0 !== n ? (closeCallback = n, $("ok-modal").classList.remove("hide")) : $("ok-modal").classList.add("hide")
+        }
+
+        // 关闭模态消息框
+        function closeModalMessage(e) {
+            $("modal-message").open = !1,
+                $("main-box").style.filter = "",
+                void 0 !== closeCallback && e && closeCallback()
+        }
+
+        // 重启 ESP
+        function restartESP() {
+            var e = new URL(`${window.location.origin}/restart`);
+            fetch(e).then((e => e.text())).then((e => {
+                closeModalMessage(),
+                    openModalMessage("重启!", "<br>ESP 已重启。请稍等片刻，然后重新加载此页面。<br>")
+            }))
+        }
+        // 上传 Logo
+        function uploadLogo() {
+            var e = $("logo-file").files[0],
+                t = new FileReader;
+            t.onload = async () => {
+                const t = new FormData;
+                t.append("image", e);
+                try {
+                    await fetch("/edit", { method: "POST", body: t });
+                    options = { ...options, "logo-file-hidden": e.name },
+                        saveParameters()
+                } catch (e) {
+                    console.error(e)
+                }
+            },
+                t.readAsDataURL(e)
+        }
+        $("svg-menu").innerHTML = svgMenu,
+            $("svg-eye").innerHTML = svgEye,
+            $("svg-no-eye").innerHTML = svgNoEye,
+            $("svg-scan").innerHTML = svgScan,
+            $("svg-connect").innerHTML = svgConnect,
+            $("svg-save").innerHTML = svgSave,
+            $("svg-restart").innerHTML = svgRestart,
+            $("close-modal").innerHTML = svgCloseModal,
+            $("hum-btn").addEventListener("click", showMenu),
+            $("scan-wifi").addEventListener("click", getWiFiList),
+            $("connect-wifi").addEventListener("click", doConnection),
+            $("save-params").addEventListener("click", saveParameters),
+            $("show-hide-password").addEventListener("click", showHidePassword),
+            $("set-wifi").addEventListener("click", switchPage),
+            $("about").addEventListener("click", switchPage),
+            $("restart").addEventListener("click", restartESP),
+            window.addEventListener("load", getParameters);
+        var base64 = "data:image/vnd.microsoft.icon;base64,AAABAAEAQEAAAAEAIAAoQgAAFgAAACgAAABAAAAAgAAAAAEAIAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACYpLgwnKi9o+vr6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAysrLAsrKywT29vcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHp8fwIzNko2AAAAADE0PiQjKIapMTVhKAAAAAAAAAAAAAAAAJ6foQAoLF1gJy2UgYCBhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4Oz8QGBsg+yksMUoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJ2foQJCRUkcjpCSAAAAAAAAAAAAAAAAACAmkKkeJaTtMTjaCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAImKkAAjKIO7HybI73l9zgQmLaq3HSXa/x4lw/cmK4Z2VVdbBmpsbwImKmN4HCS//R0k1v82PL1EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAW11hGhcaH/8ZHCHtMTQ5IgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvM2A6HCOz/yAmntkiKIihJSlmcigrRzYfJ8GzHSXZ/yIoms0jKZbLIymWyyMplssjKZbLKS+glwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADLzfMAIyvZrx0l2f8uNdQ6YWflBiox3HAeJtr1HCTX/ykvtZEpL4p2HCTM/x0l2v0oMNuLc3joBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC4xNS4XGh//Fxof/x0gJcF3eXwCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALTOsZh8n2vUdJdr/HSXa/xwk2f8eJtbFHyfBsx0l2v8jK9vhHyfY9R0l2v8iKtrpIyvb4Skw3LEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACwz1UQdJdn/JSzXgSgtfnYhJ4WnIiibzx0kxv0kKoy1IymNtxwk0P8hJ6jjISeFpyMpiqFCSdoEAAAAAAAAAAAAAAAAAAAAAAAAAAApLDFKFxof/xcaH/8XGh//JCcrZgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIuMjwBLTVUiVFraHjI63UAnL9tqJi7bdh8nwbMdJdr/UleuGCYtwKsdJdr/NDvQSoGDhg7d3d4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABfZMMEICjX4yIq2MUmLcqvHiba/Rwk2f8dJdr/Hiba/R0l2v8dJdr/HSXa/R4m2v0eJtr9ISnbCAAAAAAAAAAAAAAAAAAAAAAAAAAAIiUqdhcaH/8XGh//Fxof/xodIuVHSU0KAAAAAAAAAAAAAAAAAAAAAAAAAABRU10YHCKu/x0ko/UhJ53hHyWVzykvn3AfJ8GzHSTZ/x0kqvscJMP9HSXa/x0ktfsdJKn5P0bbFgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACQr1JUjKtrbWF3jEEhNsTQcJNb/KDDbv2Zr2BwyOMB6HSXa/ysz2nJmatgcR03hFEdO4QAAAAAAAAAAAAAAAAAAAAAAAAAAAB4hJbUXGh//Fxof/xcaH/8XGh//IiUqZgAAAAAAAAAAAAAAAAAAAAAAAAAANjuLLB4m2v0dJdr/ICjZ8SMr2+8nLsatICfBsx0l2v8fJ9qlHyfT3x0l2v8gKNq5HyfaoTQ73RIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7QJk4QkaOHgAAAABOUpUiHCTW/xwkyv0cIqP7HCO0/R0l2v8cI7j9HCOk+VBW2RoAAAAAAAAAAAAAAAAAAAAAAAAAAEJFSRQZHCH3Fxof/xcaH/8XGh//Fxof/xwfJMeenqEAAAAAAAAAAAAAAAAAAAAAAN3e+gAwON1KHiba+yQsyq8sMYh6HSS6/SAnweMdJdn/KS1hbCIorssdJdr/Jy2SjSsvVGSLj88EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAuMkIwHiSY3yIpusVER2gKTlKVIhwk1v8hKNbxKzPWwyUt27ckLNu3JCzbtyQs27dJUOEYAAAAAAAAAAAAAAAAAAAAAAAAAAAiJSmBFxof/xcaH/8cHiH/Fxof/xcaH/8YGx/9PkFFFAAAAAAAAAAAAAAAAAAAAAA6PVIiIieMqSEotNcdJdj/MTfGbh4m2vccJNn/HSXa/x0l2v8dJdr/HSXa/x0l2v8dJdr/MjndHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACjpawCIiiw3xwk2f8gKNrnPEPbHk5SlSIcJNb/HCTO/xsiqP0eJKH3ISee5SEnmNFNUrscAAAAAAAAAAAAAAAAAAAAAAAAAAAxNDgoGRwh9RcaH/8XGh//em1Q/xgaH/8XGh//Fxof/ygqL0wAAAAAAAAAAAAAAAAAAAAAKS+SYB0l2v8dJdn/HSXa/yAozdcoL9WTHSXa/x0l2v8wN91cJCvNxR0l2v8rM9x+MjrdVEVM4AoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADE43T4lLdu3PEGPPEVIfCgkKZTFJCvHySYt234kLNuZJCvbvSEp2ukuNMCxIymSwS4znnwAAAAAAAAAAAAAAAA1ODwcGx4j2RcaH/8XGh//Fxof/7mhbv9GPi//Fxof/xcaH/8iJSpwAAAAAAAAAAAAAAAAAAAAAEdN4BwgKNrhHyfW9ywz1I0cJNn/KzLJlR4m2fcdJdn/Iymg3x8mvfMdJdr/HiSo2x4jks8sMaFsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALC9LOh0krPMqMJyrHSXa/x4mw+kcIou/HCKLvxwii78cIou/HiSZ0R0l2v8nL9uxAAAAAAAAAAAtMDQyGh0i4xcaH/8XGh//Fxof/x0gI//Stnz/iHBD/xcaH/8XGh//ISQogwAAAAAAAAAAAAAAAAAAAAAAAAAAJy7Xah0l2v8pMMmLJi7bsTE43TYiKdaxHSXa/x8n2u8fJ9fvHCTZ/x8m0vcfJ9rpLDTchQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ0d0HB0krfEdJdr/JCzT3R0l2v8dJdr/HSXa/x0l2f8dJdr/HSXa/x0l2v8dJdr/KC/brwAAAAAzNjsgGhwh7RcaH/8XGh//Fxof/xcaH/9TT0b/17p//7WRTf8XGh//Fxof/yMmKn4AAAAAAAAAAAAAAAAAAAAAAAAAAEFH0RAfJ9jzHibU8zY8ph4AAAAAJy7NbB0l2v8lLdNwJCqKhxwk2f8lLMi3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG5z5wIoMNyJJCzbwUtR4RJFS+AYRUvgGEVL4BgjKrTLHSXa/y823WpFS+AYRUvgGE1T4hIAAAAAICMnjxcaH/8XGh//Fxof/xcaH/8pKyz/v7OU/9e6f//NolH/Ghwf/xcaH/8jJitoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIirWpx0l2v8oMNCRAAAAAC40uEIdJdr/IirWzykwx5EeJtr7LzbdSgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAo6bwAG5z5wQAAAAAAAAAAAAAAAAAAAAAMzrZTiIq2nIwN90gAAAAAAAAAAAAAAAAAAAAABseI8EXGh//Fxof/zEtJP9yZEf/yryX/97QrP/Xun//0KRS/yIiIP8XGh//LC4zPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC422jYtNdxQYWflBgAAAABZXs4QLDPWYklNq0AsLjMsOz+BWDEzOTBDRUkeZmhrCM7OzwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbHiLFFxof/yckHv/FlTv/07Ju/9vLov/e0Kz/17p//9CkUv8dHh//GRwh915gZAoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAR0pOFCYpLVgfIieZHB8kzxodIvUXGh//Fxof/xcaH/8XGh//Fxof/xkcIfkcHyTZHyInoyQnLGA+QUUYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHyImoxcaH/89Mh7/zJk8/9Oybv/by6L/3tCs/9e6f//Dm0//Fxof/x8hJrH39/gAAAAAAAAAAAAAAAAAAAAAAGFjZgYnKi5UHiEmtRkbIPkXGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//GBsg+x4hJrcpKzBQY2RoBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACEkKWAXGh//Kyce/8uZPP/Tsm7/28ui/97QrP/Xun//o4RJ/xcaH/8pKzBOAAAAAAAAAAAAAAAATU9TCiMmKnAbHiPhFxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xwfJNcnKS5Yh4mLAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxNDgkHyInmR0gJc0aHSLTHiEmsyMmKm5AQkYkGRwh7xcaH/+3jDv/07Ju/9vLov/e0Kz/17p//3ZjPv8cHyTXWlxgBAAAAABjZWgEJSgtZBsdIuUXGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/x0gJccuMDU0/Pz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAsLzQ0GRwh7xcaH/8XGh//Fxof/xcaH/8XGh//GRwh8xwfJOMXGh//gGY1/9Oybv/by6L/3tCs/9a6f/88Nyz/KSwwUgAAAAAuMDU0HR8kyxcaH/8XGh//Fxof/x41Ov8qZmz/M46U/zmttP88wcn/PszT/z7L0v88wMf/OKmw/zGFjP8mVVv/GSIn/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//GBsg+yIlKodYWl0GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyNTkgGh0i5RcaH/8XGh//Fxof/xcaJP8YGyr/Fxog/xcaH/8XGh//Fxof/zcyJ//RsG7/28ui/97QrP+0nnD/HyImvVFUVwoiJCmJGBsg+xcbIP8pRkz/RZOZ/1vW3P9k9Pv/ZPX7/2T1+/9k9fv/ZPX7/2T1+/9k9fv/ZPX7/2T1+/9k9fv/ZPX7/2Hr8v9Mqa//LE9V/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//HB8kyzM1OiIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvMjcuGh0i3RcaH/8XGh//Fxof/x8kSf83QtL/OEPd/zZBzv8wOqL/Jixl/xgbJf8XGh//hXVS/9vLov/e0Kz/aWBN8zE0OUwcHyTPHCQp/0d1ev9yz9X/g/T6/4P1+v+D9fr/g/X6/4P1+v+D9fr/g/X6/4P1+v+D9fr/g/X6/4P1+v+D9fr/g/X6/4P1+v+D9fr/g/X6/4P0+v9swMb/MElO/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8ZHCHtKiwxRs7OzwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADs9Qh4hJCiNGBsg+RcaH/8XGh//Fxof/xcaH/88R5X/VGPk/1Rj5P9UY+T/VGPk/1Rj5P9PXM//LTRe/x4gIv+2q4z/xrud/y4wMrskLDHzYIeL/5rl6v+j9fn/o/X5/6P1+f+j9fn/o/X5/6P1+f+j9fn/o/X5/6P1+f+j9fn/o/X5/6P1+f+j9fn/o/X5/6Lz+P+Iz9T/Zpug/053fP8+XGH/MEVK/yMwNf8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xgbIPsmKS1o0dLTAFlbXxo6PUEgKi0xKi0vND4kJytaIiQphx0gJcMYGyD7Fxof/xcaH/8XGh//Fxof/xcaH/8iJzj/bH7g/3CC6f9wgun/cILp/3CC6f9wgun/cILp/3CC6P9NWZT/NDY4/11dV/1ofoP/teXo/8H1+P/B9fj/wfX4/8H1+P/B9fj/wfX4/8H1+P/B9fj/wfX4/8H1+P/B9fj/wfX4/8H1+P/B9fj/wfT4/5G5vf81Q0j/Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/SYoLXgmKS2FFxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaIP8yOVH/donO/4ec7v+HnO7/h5zu/4ec7v+HnO7/h5zu/4ec7v+HnO7/fpLd/zpDXP0bHyT/dZic/7X09/+29fj/tvX4/7b1+P+29fj/tvX4/7b1+P+29fj/tvX4/7b1+P+29fj/tvX4/7b1+P+29fj/tvX4/3qfo/8YHCH/Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8bHiPrHiAlvR8iJ5UjJit0IiUqXCwvM0ogIic+Nzk+ND9CRjBLTVEobnBzACUoLXAYGyD7Fxof/xcaH/8XGh//Fxof/xcaH/8eIi//SVSR/1hmsv9petb/dIfq/3SH6/90h+v/dIfr/3SH6/90h+v/dIfr/3SH6/9rfNP/SVSD9y4yPb9ceWX/SWNU/xcaH/9IaG3/k+vv/5j1+f+Y9fn/mPX5/5j1+f+Y9fn/mPX5/5j1+f+Y9fn/mPX5/5j1+f+Y9fn/mPX5/4XS1/8bICX/Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//HB8k0yIlKXg0NzsuX2FkBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKy0yQBseI98XGh//Fxof/xcaH/8XGh//Fxof/x0hL/85Qn3/TVq+/1dm4v9YZ+X/WGfl/1hn5f9XZ+T/UF7K/0FMl/8sMlf/HyIqxzAzN1IlMC/xk8ug/4zNoP8qPjj/Fxof/ypARf9pzdL/evX6/3r1+v969fr/evX6/3r1+v969fr/evX6/3r1+v969fr/evX6/3r1+v89bHH/Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8dICW/LC8zQLCxswAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDRUkOICMokxgbIPkXGh//Fxof/xcaH/8XGh//Fxof/xcaH/8ZHSj/HyQ//yEmR/8fIz//GR0q/xcaH/8bHiPhJiktYFlbXgocHyTNT4Bm/5jUpv+P06T/YLeK/xsnJ/8XGh//GR8k/zqCh/9Y5+3/W/X7/1v1+/9b9fv/W/X7/1v1+/9b9fv/W/X7/1v1+/9Z7vT/GyYr/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xkcIe8nKi9ccHJ1AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0NzskICMolRodIu0XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//GBsg/R0gJcMlKC1gU1VYCAAAAAAjJSqFHSop/3HHlv+Y1Kb/j9Ok/2nNmf84j2r/Fxof/xcaH/8XGh//Gics/yp1e/82wMb/PfH5/z31/P899fz/PfX8/z31/P899fz/Mq+2/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xseI9swMjcmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABrbXAGKy4zQCIlKXYgIyiZHyInpSIlKZ8gIyiFJCcsVkJFSRq7vL4AAAAAAAAAAAAuMTUyGBsg+zdwWP90zpv/mNSm/4/TpP9pzZn/Q8eN/x9QQP8XGh//Fxof/xcaH/8XGh//Fxof/xgpL/8cXmT/HoiP/x+kq/8fp67/HoCG/xglKv8XGh//Fxof/xcaH/8XGh//Fxof/xodIt82OD0cAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgoUCHSAlyRcdIf9LtoT/dM6b/5jUpv+P06T/ac2Z/0PHjf8sqXf/Fxwg/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xkcIfEvMjYuAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJiktYBcaH/8gSz3/UMiQ/3TOm/+Y1Kb/j9Ok/2nNmf9Dx43/MMOH/x1LPf8XGh//Fxof/x0gJeMZGyD3Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xgbIPcpKzBIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUVNXCBseI+EXGh//KIdi/1DIkP90zpv/mNSm/4/TpP9pzZn/Q8eN/zDEh/8khWD/Fxof/xcaH/8ZHCHtOTtALiAjKI0aHSLrFxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xodIuMqLTFCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACQnLGoXGh//Fx4h/y63f/9QyJD/dM6b/5jUpv+P06T/ac2Z/0PHjf8wxIf/Krd//xccIP8XGh//Fxof/yEkKXQAAAAAaWtuBiksMUQiJCmBHiEmqyAjKL0gIyi3HiEmmScpLlpPUVUKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHJ0eAQbHiPdFxof/xo/Nf8vw4b/UMiQ/3TOm/+Y1Kb/j9Ok/2nNmf9Dx43/MMSH/yzDhv8aOzP/Fxof/xcaH/8bHiPX2NjaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoKzBMFxof/xcaH/8eZkz/L8OG/1DIkP90zpv/mNSm/4/TpP9pzZn/Q8eN/zDEh/8sw4b/Hl1H/xcaH/8XGh//Fxof/zEzOCoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHyImrRcaH/8XGh//IoVf/y/Dhv9QyJD/dM6b/5jUpv+P06T/ac2Z/0PHjf8wxIf/LMOG/yB0Vv8XGh//Fxof/xcaH/8jJitmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAT1FVDhkcIfUXGh//Fxof/ySdbv8vw4b/UMiQ/3TOm/+Y1Kb/j9Ok/2nNmf9Dx43/MMSH/yzDhv8hd1j/Fxof/xcaH/8XGh//HyInkQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgrL04XGh//Fxof/xcaH/8mrnj/L8OG/1DIkP90zpv/mNSm/4/TpP9pzZn/Q8eN/zDEh/8sw4b/HlxH/xcaH/8XGh//Fxof/xseI6UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhIyiNFxof/xcaH/8XGh//J7d9/y/Dhv9QyJD/dM6b/5jUpv+P06T/ac2Z/0PHjf8vwYb/JZBn/xcgIv8XGh//Fxof/xcaH/8dICWjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHSAkwRcaH/8XGh//Fxof/ye2ff8vw4b/UMiQ/3TOm/+Y1Kb/j9Ok/16yhv8qX0v/GCcn/xcaH/8XGh//Fxof/xcaH/8XGh//ISQphwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7u7vABwfJOkXGh//Fxof/xcaH/8mrnj/L8OG/1DIkP90zpv/mNSm/1+Gbf8ZHyL/Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/ycqL0oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHh6fQwYGyD7Fxof/xcaH/8XGh//JJ1u/y/Dhv9QyJD/dM6b/2mVd/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xseI9tydHcEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAsLjMaFxof/xcaH/8XGh//Fxof/yGCXv8vw4b/UMiQ/3LLmP8kMC7/Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xgbIPcrLjM6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD9DIBcaH/8XGh//Fxof/xcaH/8eXkj/L8OG/1DIkP9XnXj/Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xkcIe8pLDBCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACUoLRgXGh//Fxof/xcaH/8XGh//GTEs/y/Chf9QyJD/QHFa/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xseI9svMjcqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACBgoUKGBsg+RcaH/8XGh//Fxof/xcaH/8rn3D/UMiQ/zBTRf8XGh//Fxof/xcaH/8XGh//Fxof/xseI9M3OT0WAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA7/DwABseI+cXGh//Fxof/xcaH/8XGh//IltH/1DIkP8mPDb/Fxof/xcaH/8XGh//Fxof/xodIuczNjoeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdICS9Fxof/xcaH/8XGh//Fxof/xceIf9KsoL/HSop/xcaH/8XGh//Fxof/xcaH/8qLTFKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHyImhRcaH/8XGh//Fxof/xcaH/8XGh//LFFD/xkeIv8XGh//Fxof/xcaH/8fIietlpeZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACcqLkIXGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh/9MjU5LAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABVV1oGGhwh6xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//HiEmu9/h4gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4hJpkXGh//Fxof/xcaH/8XGh//Fxof/xcaH/8XGh//Fxof/yQnLGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArLjIwFxof/RcaH/8XGh//Fxof/xcaH/8XGh//Fxof/xgbIP1ER0sWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+vr6AB0gJbsXGh//Fxof/xcaH/8XGh//Fxof/xcaH/8cHyTVpqepAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArLTI6Fxof/RcaH/8XGh//Fxof/xcaH/8XGh//HyInowAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACkrMGQyNTkSAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////fv9//z////I8/z/jAP//84j/H+AA///5AH8f/yf///gAfw/hAf//+Zv+D+AB////gP4H8iP///mA/AfiAf//8YH8B+An///7IPgH4AH///wAcAPxAP//+ABgB/Oj///558AH8Yf/////wAf////////AB/4AP////8AH8AAH////4A/AAAH///hgDwAAAH//8AAcAAAAH//gABAAAAAP/8AAIAAAAAf/AAAAAAAAA/gAAAAAAAABAAAAAAAAAH/AAAAAAAAP/+AABAAAAD//8AAYAAAA///8AHAAAAH////D8AAAA//////gAAAH/////+AAAA//////wACAH//////AAPB//////4AAf///////gAB///////8AAH///////wAAP///////AAA///////4AAD///////gAAP//////+AAB///////4AAH///////gAA///////+AAH///////4AA////////gAH///////+AA////////4AH////////gAf////////AD////////8AP////////wB/////////gH////////+Af////////8B/////////wP/////////g//////////D/////////8P/////////4//////////z//////////v////////////////8=",
+            img = document.getElementById("logo");
+        img.src = base64;
+        var link = document.getElementById("favicon");
+        link.href = base64,
+            $("connect-wifi").disabled = !0,
+            $("password").addEventListener("input", (e => {
+                0 === $("password").value.length ?
+                    $("connect-wifi").disabled = !0 :
+                    $("connect-wifi").disabled = !1
+            }));
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const versionElement = document.getElementById('version');
+            fetch('/version')
+                .then(response => response.text())
+                .then(version => {
+                    versionElement.textContent = version;
+                })
+                .catch(error => {
+                    console.error('检索版本时出错:', error);
+                });
+        });
+    </script>
+
+</body>
+
+</html>

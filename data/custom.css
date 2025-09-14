@@ -1,0 +1,36 @@
+        .iconcontent {
+            width: 50%;
+            justify-content: center;
+        }
+        #form-con {
+            width: 50%;
+            margin: 0 auto;
+            min-width: 200px;
+        }
+        .button-row input {
+            width: 50%;
+            margin: 0 5px;
+        }
+        .button-row {
+            display: flex;
+            justify-content: space-evenly;
+            margin: 0 -5px;
+            margin-top: 5px;
+        }
+        #icon-container {
+            margin: 0 auto;
+            max-width: 150px;
+            max-height: 150px;
+            width: 150px;
+            background-color: black;
+            height: 150px;
+            margin: 0 auto;
+        }
+        #icon-container img {
+            image-rendering: pixelated;
+            max-width: 150px;
+            max-height: 150px;
+            width: 150px;
+            background-color: black;
+            height: 150px;
+        }

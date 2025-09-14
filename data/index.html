@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实时预览</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            flex-direction: column;
+            height: 100vh;
+            font-family: Arial,Helvetica,sans-serif
+        }
+
+        canvas {
+            display: block;
+            width: 100vw;
+            background: #000;
+            z-index: 1;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            z-index: 2;
+            width: 100%;
+        }
+        
+        .buttons button {
+            width: 120px;
+            height: 45px;
+            color: #fff;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        .buttons button:hover {
+            background: #555;
+        }
+        
+        .fullscreen-btn {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 0px;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: background 0.3s;
+        }
+        
+        .fullscreen-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        /* 底部导航 */
+        .nav{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:15px;z-index:8}
+        .nav button{width:120px;height:45px;background:#333;color:#fff;border:1px solid #555;border-radius:5px;font-size:16px;cursor:pointer;transition:background .3s}
+        .nav button:hover{background:#555}
+
+        /* 齿轮图标 */
+        #gear{position:fixed;bottom:20px;right:20px;width:36px;height:36px;background:#333;border:1px solid #555;border-radius:50%;cursor:pointer;z-index:10;transition:transform .3s;display:flex;align-items:center;justify-content:center}
+        #gear img{width:20px;height:20px}
+        #gear:hover{transform:rotate(90deg)}
+
+        /* 设置面板 */
+        #panel{position:fixed;bottom:70px;right:20px;width:220px;background:#333;border:1px solid #555;border-radius:6px;padding:12px 16px;color:#fff;display:none;flex-direction:column;gap:10px;z-index:9;font-size:14px}
+        #panel select,#panel input[type=range],#panel input[type=number]{width:100%;background:#444;color:#fff;border:1px solid #666;border-radius:4px;padding:4px}
+        #panel .row{display:flex;gap:6px}
+        #panel .btn{flex:1;background:#444;color:#fff;border:none;border-radius:4px;padding:6px 0;cursor:pointer;transition:background .3s}
+        #panel .btn:hover{background:#555}
+    </style>
+</head>
+<body>
+    <button class="fullscreen-btn" onclick="toggleFullscreen()">⛶</button>
+    <canvas id="c"></canvas>
+    <div class="buttons">
+        <button id="prev">&lt;</button>
+        <button id="settings" onclick="window.location.href='/setup'">⚙</button>
+        <button id="next">&gt;</button>        
+    </div>
+
+      <!-- 悬浮齿轮 -->
+  <div id="gear"><img src="/gear.png" alt="⚙"></div>
+
+  <!-- 设置面板 -->
+  <div id="panel">
+    <label>小时格式
+      <select id="hourFmt"><option>12h</option><option>24h</option><option>024h</option></select>
+    </label>
+    <label>缩放比例<input type="range" id="scale" min="0" max="100" value="100"></label>
+    <label>亮度调节<input type="range" id="bright" min="0" max="100" value="50"></label>
+    <label><input type="checkbox" id="bg" checked> 背景</label>
+    <label><input type="checkbox" id="sec" checked> 秒</label>
+
+    <label>正计时</label>
+    <div class="row"><button class="btn">开始</button><button class="btn">重置</button></div>
+
+    <label>倒计时</label>
+    <div class="row"><button class="btn">5m</button><button class="btn">10m</button><button class="btn">25m</button><button class="btn">关闭</button></div>
+
+    <label>自定义</label>
+    <div class="row"><input type="number" id="h" min="0" max="99" value="0"><input type="number" id="m" min="0" max="59" value="0"><input type="number" id="s" min="0" max="59" value="0"></div>
+    <button class="btn">开始</button>
+    <button class="btn">帮助文档</button>
+  </div>
+    
+    <script>
+        /* ========= 预览逻辑 ========= */
+        const canvas = document.getElementById("c");
+        const ctx = canvas.getContext("2d");
+        
+        // 矩阵尺寸变量（将通过API动态获取）
+        let matrixWidth = 32;   // 默认值，将被API覆盖
+        let matrixHeight = 8;   // 默认值，将被API覆盖
+        
+        // 获取URL参数中的FPS值
+        const urlParams = new URLSearchParams(window.location.search);
+        const queriedFPS = parseInt(urlParams.get('fps'));
+        let fps = 5;  // 降低FPS以减轻设备负担
+        
+        // 获取矩阵配置信息
+        async function getMatrixConfig() {
+            try {
+                const response = await fetch('/api/config/matrix');
+                if (response.ok) {
+                    const config = await response.json();
+                    matrixWidth = config.width || 32;
+                    matrixHeight = config.height || 8;
+                    console.log(`Matrix size loaded: ${matrixWidth}x${matrixHeight}`);
+                } else {
+                    console.warn('无法加载矩阵配置，使用默认值');
+                }
+            } catch (error) {
+                console.warn('加载矩阵配置时出错:', error, '使用默认值');
+            }
+        }
+        
+        // 调整canvas尺寸
+        function resizeCanvas() {
+            const width = window.innerWidth;
+            // 使用从 API 获取的矩阵尺寸变量
+            canvas.width = width;
+            canvas.height = width / (matrixWidth / matrixHeight);
+        }
+        
+        // 主渲染循环
+        function render() {
+            fetch("/api/screen")
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应错误');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 检查数据是否存在
+                    if (!data || !Array.isArray(data)) {
+                        console.error('无效的数据格式');
+                        return;
+                    }
+                    
+                    // 清除画布
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    // 绘制像素（使用从 API 动态获取的矩阵尺寸）
+                    // matrixWidth 和 matrixHeight 现在是全局变量
+                    
+                    for (let y = 0; y < matrixHeight; y++) {
+                        for (let x = 0; x < matrixWidth; x++) {
+                            const pixelIndex = y * matrixWidth + x;
+                            
+                            // 检查索引是否有效
+                            if (pixelIndex >= data.length) {
+                                continue;
+                            }
+                            
+                            const color = data[pixelIndex];
+                            
+                            // 提取RGB颜色分量
+                            const r = (color & 0xff0000) >> 16;
+                            const g = (color & 0x00ff00) >> 8;
+                            const b = color & 0x0000ff;
+                            
+                            // 设置填充颜色并绘制矩形
+                            ctx.fillStyle = `rgb(${r},${g},${b})`;
+                            ctx.fillRect(
+                                x * (canvas.width / matrixWidth), 
+                                y * (canvas.height / matrixHeight), 
+                                canvas.width / matrixWidth - 4, 
+                                canvas.height / matrixHeight - 4
+                            );
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('获取屏幕数据失败:', error);
+                });
+            
+            // 根据FPS设置下一帧
+            setTimeout(render, 1000 / fps);
+        }
+        
+        // 初始化
+        async function init() {
+            await getMatrixConfig();  // 先获取矩阵配置
+            resizeCanvas();           // 再调整画布尺寸
+            render();                 // 开始渲染
+        }
+        
+        // 事件监听
+        document.addEventListener("DOMContentLoaded", function() {
+            init();  // 使用新的初始化函数
+        });
+        
+        window.addEventListener("resize", function() {
+            resizeCanvas();
+        });
+        
+        // 添加按钮事件监听器
+        document.addEventListener("DOMContentLoaded", function() {
+            /* ========= 左右切换 ========= */
+            document.getElementById('prev').onclick=()=>fetch('/api/previousapp',{method:'POST'});
+            document.getElementById('next').onclick=()=>fetch('/api/nextapp',{method:'POST'});
+
+            /* ========= 悬浮面板 ========= */
+            const gear=document.getElementById('gear');
+            const panel=document.getElementById('panel');
+            let t;
+            gear.onmouseenter=()=>{clearTimeout(t);panel.style.display='flex';};
+            gear.onmouseleave=()=>{t=setTimeout(()=>panel.style.display='none',200);};
+            panel.onmouseenter=()=>clearTimeout(t);
+            panel.onmouseleave=()=>panel.style.display='none';
+        });
+        
+        // 全屏切换功能
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.error(`全屏错误: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

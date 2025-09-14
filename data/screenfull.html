@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实时预览</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            flex-direction: column;
+        }
+
+        canvas {
+            display: block;
+            width: 100vw;
+            background: #000;
+            z-index: 1;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            z-index: 2;
+            width: 100%;
+        }
+        
+        .buttons button {
+            width: 120px;
+            height: 45px;
+            color: #fff;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        .buttons button:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="c"></canvas>
+    <div class="buttons">
+        <button id="prev">&lt;</button>
+        <button id="settings" onclick="window.location.href='/setup'">⚙</button>
+        <button id="next">&gt;</button>
+    </div>
+    
+    <script>
+        // 获取canvas元素和上下文
+        const canvas = document.getElementById("c");
+        const ctx = canvas.getContext("2d");
+        
+        // 获取URL参数中的FPS值
+        const urlParams = new URLSearchParams(window.location.search);
+        const queriedFPS = parseInt(urlParams.get('fps'));
+        let fps = 5;  // 降低FPS以减轻设备负担
+        
+        // 调整canvas尺寸
+        function resizeCanvas() {
+            const width = window.innerWidth;
+            const matrixWidth = 32;
+            const matrixHeight = 8;
+            canvas.width = width;
+            canvas.height = width / (matrixWidth / matrixHeight);
+        }
+        
+        // 主渲染循环
+        function render() {
+            fetch("/api/screen")
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('网络响应错误');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 检查数据是否存在
+                    if (!data || !Array.isArray(data)) {
+                        console.error('无效的数据格式');
+                        return;
+                    }
+                    
+                    // 清除画布
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = "#000";
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    // 绘制像素
+                    const matrixWidth = 32;
+                    const matrixHeight = 8;
+                    
+                    for (let y = 0; y < matrixHeight; y++) {
+                        for (let x = 0; x < matrixWidth; x++) {
+                            const pixelIndex = y * matrixWidth + x;
+                            
+                            // 检查索引是否有效
+                            if (pixelIndex >= data.length) {
+                                continue;
+                            }
+                            
+                            const color = data[pixelIndex];
+                            
+                            // 提取RGB颜色分量
+                            const r = (color & 0xff0000) >> 16;
+                            const g = (color & 0x00ff00) >> 8;
+                            const b = color & 0x0000ff;
+                            
+                            // 设置填充颜色并绘制矩形
+                            ctx.fillStyle = `rgb(${r},${g},${b})`;
+                            ctx.fillRect(
+                                x * (canvas.width / matrixWidth), 
+                                y * (canvas.height / matrixHeight), 
+                                canvas.width / matrixWidth - 4, 
+                                canvas.height / matrixHeight - 4
+                            );
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('获取屏幕数据失败:', error);
+                });
+            
+            // 根据FPS设置下一帧
+            setTimeout(render, 1000 / fps);
+        }
+        
+        // 初始化
+        resizeCanvas();
+        
+        // 事件监听
+        document.addEventListener("DOMContentLoaded", function() {
+            render();
+        });
+        
+        window.addEventListener("resize", function() {
+            resizeCanvas();
+        });
+        
+        // 添加按钮事件监听器
+        document.addEventListener("DOMContentLoaded", function() {
+            document.getElementById("prev").addEventListener("click", function() {
+                const xhr = new XMLHttpRequest();
+                xhr.open("POST", "/api/previousapp", true);
+                xhr.send();
+            });
+            
+            document.getElementById("next").addEventListener("click", function() {
+                const xhr = new XMLHttpRequest();
+                xhr.open("POST", "/api/nextapp", true);
+                xhr.send();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>今日实时农历（完整版 lunar.js）</title>
+<style>
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+         background:#f2f5f7;display:flex;align-items:center;justify-content:center;height:100vh}
+    .card{background:#fff;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.08);padding:40px 50px;text-align:center;min-width:360px}
+    h2{margin:0 0 10px;font-size:20px;color:#666}
+    .date{font-size:38px;font-weight:700;color:#005a9c;margin:10px 0}
+    
+    /* 时间容器样式 - 将时辰和时间放在同一行 */
+    .time-container{
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 12px;
+        margin: 10px 0;
+    }
+    
+    /* 主时间样式 - 大字体 */
+    .time-main{
+        font-size: 38px;
+        font-weight: 700;
+        color: #005a9c;
+    }
+    
+    /* 时辰样式 - 小字体 */
+    .time-hour{
+        font-size: 10px;
+        color: #666;
+        font-weight: normal;
+    }
+    
+    .lunar{font-size:24px;color:#333;margin:8px 0}
+    .time{font-size:16px;color:#999;margin-top:15px}
+</style>
+</head>
+<body>
+
+<div class="card">  
+    <h2>时间</h2>
+    <div class="time-container">
+        <span id="date-time" class="time-hour">--</span>
+        <span id="datetime" class="time-main">--</span>
+    </div>
+
+    <h2>公历</h2>
+    <div id="solar" class="date">--</div>
+
+    <h2>农历</h2>
+    <div id="lunar" class="lunar">--</div>
+
+    <h2>干支纪年信息</h2>
+    <div id="ganzhiYear" class="lunar">--</div>
+
+    <div id="time" class="time">--</div>
+</div>
+
+<!-- 1. 引入官方完整版 -->
+<script src="lunar.js"></script>
+
+<!-- 2. 调用完整版 API -->
+<script>
+function pad(n){return n<10?'0'+n:n}
+
+function tick(){
+    const now = new Date();
+
+    /* ----- 公历 ----- */
+    const solar = Solar.fromDate(now);
+    const daetimestr = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()); // solar.toYmdHms().substr(11,8) 
+    const solarStr = solar.toYmd() + ' ' + ' 星期' + solar.getWeekInChinese();
+
+    /* ----- 农历 ----- */
+    const lunar = solar.getLunar();
+    const lunarStr = lunar.toFullString().split(' ')[0] +
+                   (lunar.getFestivals().length ? ' · ' + lunar.getFestivals().join('') : '') +
+                   (lunar.getJieQi() ? ' · ' + lunar.getJieQi() : '');
+
+    const yearChinese = lunar.getYearInChinese(); // 如"二零二四"
+    const year = lunar.getYear(); // 农历年份（如2024）
+    const month = lunar.getMonth(); // 农历月份（如2，若为闰二月则为-2）
+    const day = lunar.getDay(); // 农历日期（如15）
+
+    const hour = lunar.getHour(); // 时辰小时（如14）
+    const zhiIndex = Math.floor((hour + 1) / 2) % 12; // 时辰地支索引（0=子,1=丑...）
+    const zhiStr = LunarUtil.ZHI[zhiIndex] + "时"; // 如"酉"
+
+    // 获取年份干支（如"乙巳"）
+    const yearGanZhi = lunar.getYearInGanZhi(); 
+    // 获取年份生肖（如"蛇"，因"巳"对应蛇）
+    const yearShengxiao = lunar.getShengxiao();
+    // 组合年份：乙巳(蛇)年
+    const yearStr = `${yearGanZhi}(${yearShengxiao})年`;
+
+    // 获取月份干支（如"乙酉"，假设当前为农历八月，地支为酉，天干由年干支推算为乙）
+    const monthGanZhi = lunar.getMonthInGanZhi(); 
+    // 获取月份生肖（"酉"对应"鸡"）
+    const monthShengxiao = lunar.getMonthShengXiao();
+    // 组合月份：乙酉(鸡)月
+    const monthStr = `${monthGanZhi}(${monthShengxiao})月`;
+
+    // 获取日期干支（如"乙酉"，假设当日地支为酉，天干由日干支推算为乙）
+    const dayGanZhi = lunar.getDayInGanZhi(); 
+    // 获取日期生肖（"酉"对应"鸡"）
+    const dayShengxiao = lunar.getDayShengXiao();
+    // 组合日期：乙酉(鸡)日
+    const dayStr = `${dayGanZhi}(${dayShengxiao})日`;
+
+    // 获取时辰干支（如"酉"，假设当前时辰为酉时，地支为酉，天干由日干支推算为乙，但时辰通常仅用地支）
+    const timeGanZhi = lunar.getTimeInGanZhi(); // 假设返回"酉"
+    // 获取时辰生肖（"酉"对应"鸡"）
+    const timeShengxiao = lunar.getTimeShengXiao(); 
+    // 组合时辰：酉(鸡)时
+    const timeStr = `${timeGanZhi}(${timeShengxiao})时`;
+
+    const ganzhiYearStr = `${yearStr} ${monthStr} ${dayStr} ${timeStr}`; 
+
+    /* ----- 渲染 ----- */
+    document.getElementById('date-time').textContent = zhiStr;
+    document.getElementById('datetime').textContent = daetimestr;
+    document.getElementById('solar').textContent = solarStr;
+    document.getElementById('lunar').textContent = lunarStr;
+    document.getElementById('ganzhiYear').textContent = ganzhiYearStr;
+    document.getElementById('time').textContent = '实时更新中…';
+}
+tick();
+setInterval(tick, 1000);
+</script>
+
+</body>
+</html>
